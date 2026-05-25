@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CodeBites26 — Instagram & YouTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ig1: #f58529; --ig2: #dd2a7b; --ig3: #8134af; --ig4: #515bd4;
+  --bg: #080810; --card: #12121e; --card2: #0e0e1a;
+  --white: #ffffff; --muted: rgba(255,255,255,0.40);
+  --glass: rgba(255,255,255,0.04); --glass-border: rgba(255,255,255,0.08);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; min-height: 100vh; }
+
+.mesh-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.mesh-bg::before { content: ''; position: absolute; width: 700px; height: 700px; background: radial-gradient(circle, rgba(221,42,123,0.18) 0%, transparent 70%); top: -200px; right: -200px; animation: mesh1 12s ease-in-out infinite alternate; }
+.mesh-bg::after { content: ''; position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(129,52,175,0.15) 0%, transparent 70%); bottom: -150px; left: -150px; animation: mesh2 10s ease-in-out infinite alternate; }
+@keyframes mesh1 { to { transform: translate(-80px, 80px) scale(1.2); } }
+@keyframes mesh2 { to { transform: translate(60px, -60px) scale(1.15); } }
+.mesh-orb3 { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(245,133,41,0.10) 0%, transparent 70%); top: 40%; left: 30%; pointer-events: none; z-index: 0; animation: mesh3 14s ease-in-out infinite alternate; }
+@keyframes mesh3 { to { transform: translate(40px, -80px) scale(1.1); } }
+
+body::after { content:''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events: none; z-index: 999; opacity: 0.55; }
+
+.ig-pill { position: fixed; top: 20px; right: 20px; z-index: 200; display: inline-flex; align-items: center; gap: 10px; background: rgba(8,8,16,0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.10); border-radius: 100px; padding: 8px 18px 8px 8px; text-decoration: none; transition: transform 0.3s, box-shadow 0.3s; animation: slideIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.5s both; }
+.ig-pill:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 32px rgba(221,42,123,0.35); }
+@keyframes slideIn { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+.ig-pill-icon { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(45deg, var(--ig1), var(--ig2), var(--ig3)); display: flex; align-items: center; justify-content: center; font-size: 14px; animation: igSpin 6s linear infinite; flex-shrink: 0; }
+@keyframes igSpin { 0%,100%{filter:hue-rotate(0deg)} 50%{filter:hue-rotate(60deg)} }
+.ig-pill-text .ig-handle { font-size: 12px; font-weight: 700; color: var(--white); letter-spacing: 0.5px; display: block; }
+.ig-pill-text .ig-sub { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; display: block; }
+
+.ig-ring { display: inline-flex; padding: 3px; border-radius: 50%; background: linear-gradient(45deg, var(--ig1), var(--ig2), var(--ig3), var(--ig4)); animation: rotateBorder 4s linear infinite; }
+@keyframes rotateBorder { 100% { filter: hue-rotate(360deg); } }
+.ig-ring-inner { background: var(--bg); border-radius: 50%; padding: 4px; display: flex; align-items: center; justify-content: center; }
+.ig-avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--ig2); letter-spacing: 1px; }
+
+.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px 60px; text-align: center; z-index: 1; }
+
+.platform-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; padding: 8px 18px; font-size: 11px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 36px; backdrop-filter: blur(12px); animation: fadeDown 0.6s ease both; text-transform: uppercase; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, var(--ig1), var(--ig2)); box-shadow: 0 0 8px var(--ig2); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 50%{ transform: scale(1.6); opacity: 0.5; } }
+
+.avatar-wrap { margin-bottom: 28px; animation: fadeUp 0.6s ease 0.1s both; }
+
+.hero-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(62px, 15vw, 130px); line-height: 0.85; letter-spacing: 2px; animation: fadeUp 0.6s ease 0.2s both; }
+.hero-name .c1 { display: block; background: linear-gradient(135deg, #ffffff 30%, rgba(255,255,255,0.4)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-name .c2 { display: block; background: linear-gradient(90deg, var(--ig1), var(--ig2), var(--ig3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: brightness(1.25); }
+
+.social-chips { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; justify-content: center; animation: fadeUp 0.6s ease 0.3s both; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px; border-radius: 100px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); font-size: 11px; letter-spacing: 0.5px; color: rgba(255,255,255,0.7); text-decoration: none; transition: background 0.3s, transform 0.2s, border-color 0.3s, box-shadow 0.3s; }
+.chip:hover { background: rgba(255,255,255,0.09); transform: translateY(-1px); }
+.chip-ig { border-color: rgba(221,42,123,0.3); }
+.chip-ig:hover { border-color: rgba(221,42,123,0.6); box-shadow: 0 4px 16px rgba(221,42,123,0.2); }
+.chip-yt { border-color: rgba(255,70,70,0.3); }
+.chip-yt:hover { border-color: rgba(255,70,70,0.6); box-shadow: 0 4px 16px rgba(255,70,70,0.2); }
+
+.hero-desc { margin-top: 22px; font-size: clamp(13px, 2vw, 15px); color: rgba(255,255,255,0.5); max-width: 420px; line-height: 1.8; animation: fadeUp 0.6s ease 0.4s both; }
+
+.stories { display: flex; gap: 18px; margin-top: 40px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.6s ease 0.5s both; }
+.story { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.story-ring { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(45deg, var(--ig1), var(--ig2), var(--ig3), var(--ig4)); padding: 2.5px; transition: transform 0.3s, filter 0.3s; }
+.story-ring:hover { transform: scale(1.12); filter: brightness(1.2); }
+.story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.story-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+.cta-group { margin-top: 42px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation: fadeUp 0.6s ease 0.6s both; }
+
+.btn-primary { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 16px 36px; border-radius: 100px; background: linear-gradient(135deg, var(--ig1), var(--ig2), var(--ig3)); color: white; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; text-decoration: none; letter-spacing: 0.5px; overflow: hidden; transition: transform 0.2s, box-shadow 0.3s; box-shadow: 0 8px 30px rgba(221,42,123,0.4); }
+.btn-primary::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--ig3), var(--ig2), var(--ig1)); opacity: 0; transition: opacity 0.3s; border-radius: inherit; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(221,42,123,0.6); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary span { position: relative; z-index: 1; }
+
+.btn-ig { display: inline-flex; align-items: center; gap: 10px; padding: 16px 36px; border-radius: 100px; background: linear-gradient(135deg, var(--ig1), var(--ig2)); color: white; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; text-decoration: none; letter-spacing: 0.5px; transition: transform 0.2s, box-shadow 0.3s; box-shadow: 0 8px 30px rgba(245,133,41,0.35); }
+.btn-ig:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(245,133,41,0.55); }
+
+.btn-secondary { display: inline-flex; align-items: center; gap: 10px; padding: 16px 36px; border-radius: 100px; background: transparent; border: 1px solid rgba(255,255,255,0.16); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; text-decoration: none; letter-spacing: 0.5px; transition: background 0.3s, border-color 0.3s, transform 0.2s; backdrop-filter: blur(8px); }
+.btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.35); transform: translateY(-2px); }
+
+.section-divider { position: relative; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); margin: 0 auto; max-width: 900px; z-index: 1; }
+
+.ig-section { position: relative; z-index: 1; padding: 80px 24px; max-width: 900px; margin: 0 auto; }
+
+.ig-profile-card { background: var(--card); border: 1px solid var(--glass-border); border-radius: 24px; padding: 36px 32px; display: flex; align-items: center; gap: 32px; position: relative; overflow: hidden; margin-bottom: 40px; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+.ig-profile-card:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(221,42,123,0.2); }
+.ig-profile-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(245,133,41,0.05), rgba(221,42,123,0.08), rgba(129,52,175,0.05)); pointer-events: none; }
+.ig-profile-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--ig1), var(--ig2), var(--ig3), var(--ig4)); border-radius: 24px 24px 0 0; }
+.ig-profile-avatar { flex-shrink: 0; position: relative; z-index: 1; }
+.ig-profile-info { flex: 1; position: relative; z-index: 1; }
+.ig-profile-info .ig-username { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; background: linear-gradient(90deg, var(--ig1), var(--ig2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+.ig-profile-info .ig-name { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+.ig-profile-info .ig-bio { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.7; margin-top: 10px; max-width: 360px; }
+.ig-stats-mini { display: flex; gap: 24px; margin-top: 14px; flex-wrap: wrap; }
+.ig-stat-mini .n { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--white); letter-spacing: 1px; display: block; }
+.ig-stat-mini .l { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; display: block; }
+.ig-follow-btn { flex-shrink: 0; position: relative; z-index: 1; }
+
+.ig-highlights { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.ig-highlight { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+.ig-highlight-ring { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(45deg, var(--ig1), var(--ig2), var(--ig3)); padding: 3px; transition: transform 0.3s, filter 0.3s; }
+.ig-highlight:hover .ig-highlight-ring { transform: scale(1.1); filter: brightness(1.2); }
+.ig-highlight-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--card2); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.ig-highlight-label { font-size: 10px; color: rgba(255,255,255,0.6); letter-spacing: 1px; text-transform: uppercase; }
+
+.grid-section { padding: 20px 20px 60px; max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+.section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.section-head h2 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--white); white-space: nowrap; }
+.section-head .line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0.12), transparent); }
+
+.posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.post-card { aspect-ratio: 1; position: relative; overflow: hidden; cursor: pointer; background: var(--card); }
+.post-bg { position: absolute; inset: 0; transition: transform 0.4s ease; }
+.post-card:hover .post-bg { transform: scale(1.08); }
+.post-card:nth-child(1) .post-bg { background: linear-gradient(135deg, #1a0533, #dd2a7b55); }
+.post-card:nth-child(2) .post-bg { background: linear-gradient(135deg, #0d1b2a, #00b4d8aa); }
+.post-card:nth-child(3) .post-bg { background: linear-gradient(135deg, #1a0a00, #f5852966); }
+.post-card:nth-child(4) .post-bg { background: linear-gradient(135deg, #0a0a1a, #515bd466); }
+.post-card:nth-child(5) .post-bg { background: linear-gradient(135deg, #0d200d, #00ff8844); }
+.post-card:nth-child(6) .post-bg { background: linear-gradient(135deg, #1a0520, #8134af66); }
+.post-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; text-align: center; }
+.post-card:hover .post-overlay { background: rgba(0,0,0,0.6); }
+.post-label { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 2px; color: rgba(255,255,255,0); transition: color 0.3s; line-height: 1.2; }
+.post-card:hover .post-label { color: rgba(255,255,255,0.95); }
+.post-tag { font-size: 9px; color: rgba(255,255,255,0); letter-spacing: 2px; transition: color 0.3s 0.05s; text-transform: uppercase; }
+.post-card:hover .post-tag { color: rgba(255,255,255,0.5); }
+.post-icon-fixed { position: absolute; font-size: 28px; bottom: 12px; left: 12px; opacity: 0.55; transition: opacity 0.3s; }
+.post-card:hover .post-icon-fixed { opacity: 0; }
+
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 2px; margin-top: 3px; }
+.stat-box { background: var(--card); padding: 24px 16px; text-align: center; border-top: 2px solid transparent; transition: border-color 0.3s, background 0.3s; }
+.stat-box:hover { border-top-color: var(--ig2); background: rgba(221,42,123,0.04); }
+.stat-box .num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; background: linear-gradient(135deg, var(--ig1), var(--ig2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: block; }
+.stat-box .lbl { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 4px; display: block; }
+
+.caption-section { padding: 60px 24px; max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+.caption-box { background: var(--card); border-radius: 20px; padding: 32px; border: 1px solid var(--glass-border); position: relative; overflow: hidden; }
+.caption-box::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(221,42,123,0.06), rgba(81,91,212,0.06)); pointer-events: none; }
+.caption-label { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; color: var(--ig2); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.caption-label::before { content:''; width: 24px; height: 2px; background: var(--ig2); display: inline-block; }
+.caption-text { font-size: 14px; line-height: 1.9; color: rgba(255,255,255,0.75); white-space: pre-line; position: relative; z-index: 1; }
+.caption-text .highlight { color: var(--white); font-weight: 700; }
+.hashtag-line { margin-top: 20px; font-size: 11px; color: var(--ig3); line-height: 1.8; letter-spacing: 0.3px; position: relative; z-index: 1; }
+.copy-btn { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 100px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-size: 11px; letter-spacing: 1px; cursor: pointer; transition: background 0.2s, transform 0.2s; font-family: 'DM Sans', sans-serif; position: relative; z-index: 1; }
+.copy-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+.copy-btn.copied { color: #00ff88; border-color: #00ff88; }
+
+.bottom-cta { position: relative; padding: 80px 24px; text-align: center; overflow: hidden; z-index: 1; }
+.bottom-cta::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(245,133,41,0.12), rgba(221,42,123,0.18), rgba(129,52,175,0.12)); }
+.bottom-cta::after { content:''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ig2), transparent); }
+.bottom-cta-inner { position: relative; z-index: 2; }
+.bottom-cta h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 8vw, 72px); letter-spacing: 3px; line-height: 1; margin-bottom: 12px; }
+.bottom-cta h2 span { background: linear-gradient(90deg, var(--ig1), var(--ig2), var(--ig3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.bottom-cta p { color: var(--muted); font-size: 12px; letter-spacing: 2px; margin-bottom: 40px; text-transform: uppercase; }
+
+.social-boxes { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
+.social-box { display: inline-flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 16px 24px; backdrop-filter: blur(10px); text-decoration: none; color: var(--white); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; min-width: 220px; }
+.social-box:hover { transform: translateY(-3px); }
+.social-box.ig-box { border-color: rgba(221,42,123,0.25); }
+.social-box.ig-box:hover { box-shadow: 0 12px 40px rgba(221,42,123,0.3); border-color: rgba(221,42,123,0.5); }
+.social-box.yt-box { border-color: rgba(255,70,70,0.25); }
+.social-box.yt-box:hover { box-shadow: 0 12px 40px rgba(255,70,70,0.3); border-color: rgba(255,70,70,0.5); }
+.social-icon { font-size: 28px; }
+.social-info .s-channel { font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
+.social-info .s-hint { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 1px; text-transform: uppercase; }
+
+footer { padding: 24px; text-align: center; border-top: 1px solid rgba(255,255,255,0.04); position: relative; z-index: 1; }
+footer p { font-size: 10px; color: rgba(255,255,255,0.18); letter-spacing: 2.5px; text-transform: uppercase; }
+
+@keyframes fadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+@keyframes fadeDown { from { opacity:0; transform: translateY(-16px); } to { opacity:1; transform: translateY(0); } }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--ig2), var(--ig3)); border-radius: 4px; }
+
+@media (max-width: 600px) {
+  .ig-pill { display: none; }
+  .posts-grid { grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .cta-group { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-ig, .btn-secondary { width: 100%; justify-content: center; max-width: 320px; }
+  .ig-profile-card { flex-direction: column; text-align: center; }
+  .ig-stats-mini { justify-content: center; }
+  .ig-profile-info .ig-bio { max-width: 100%; }
+  .social-box { min-width: unset; width: 100%; max-width: 320px; }
+}
+</style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="mesh-orb3"></div>
+
+<a href="https://www.instagram.com/codebites26" target="_blank" class="ig-pill">
+  <div class="ig-pill-icon">📸</div>
+  <div class="ig-pill-text">
+    <span class="ig-handle">@codebites26</span>
+    <span class="ig-sub">Follow on Instagram</span>
+  </div>
+</a>
+
+<section class="hero">
+  <div class="platform-badge">
+    <span class="dot"></span>
+    YouTube · Instagram · Learn for Free
+  </div>
+  <div class="avatar-wrap">
+    <div class="ig-ring"><div class="ig-ring-inner"><div class="ig-avatar">CB26</div></div></div>
+  </div>
+  <h1 class="hero-name">
+    <span class="c1">CODE</span>
+    <span class="c2">BITES26</span>
+  </h1>
+  <div class="social-chips">
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="chip chip-ig">📸 &nbsp;@codebites26</a>
+    <a href="https://www.youtube.com/@codebites26" target="_blank" class="chip chip-yt">▶ &nbsp;youtube.com/@codebites26</a>
+  </div>
+  <p class="hero-desc">AI · Cyber Security · Ethical Hacking<br/>Explained Simply. Made for Beginners. 🔐</p>
+  <div class="stories">
+    <div class="story"><div class="story-ring"><div class="story-inner">🤖</div></div><span class="story-label">AI Tools</span></div>
+    <div class="story"><div class="story-ring"><div class="story-inner">🔐</div></div><span class="story-label">CyberSec</span></div>
+    <div class="story"><div class="story-ring"><div class="story-inner">💻</div></div><span class="story-label">Hacking</span></div>
+    <div class="story"><div class="story-ring"><div class="story-inner">🎓</div></div><span class="story-label">Learn</span></div>
+    <div class="story"><div class="story-ring"><div class="story-inner">📡</div></div><span class="story-label">Network</span></div>
+  </div>
+  <div class="cta-group">
+    <a href="https://www.youtube.com/@codebites26?sub_confirmation=1" target="_blank" class="btn-primary"><span>▶ &nbsp;Watch on YouTube</span></a>
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="btn-ig">📸 &nbsp;Follow on Instagram</a>
+    <a href="https://www.youtube.com/@codebites26?sub_confirmation=1" target="_blank" class="btn-secondary">🔔 &nbsp;Subscribe Free</a>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<div class="ig-section">
+  <div class="section-head"><h2>📸 Instagram</h2><div class="line"></div></div>
+  <a href="https://www.instagram.com/codebites26" target="_blank" style="text-decoration:none;">
+    <div class="ig-profile-card">
+      <div class="ig-profile-avatar">
+        <div class="ig-ring"><div class="ig-ring-inner"><div class="ig-avatar" style="width:80px;height:80px;font-size:18px;">CB26</div></div></div>
+      </div>
+      <div class="ig-profile-info">
+        <div class="ig-username">@codebites26</div>
+        <div class="ig-name">CodeBites26 · Instagram</div>
+        <div class="ig-bio">AI 🤖 · Cyber Security 🔐 · Ethical Hacking 💻<br/>Simple. Free. For Beginners. Follow for daily drops!</div>
+        <div class="ig-stats-mini">
+          <div class="ig-stat-mini"><span class="n">100%</span><span class="l">Free</span></div>
+          <div class="ig-stat-mini"><span class="n">Daily</span><span class="l">Content</span></div>
+          <div class="ig-stat-mini"><span class="n">2026</span><span class="l">Updated</span></div>
+        </div>
+      </div>
+      <div class="ig-follow-btn">
+        <div class="btn-ig" style="padding:12px 24px;font-size:13px;">📸 &nbsp;Follow</div>
+      </div>
+    </div>
+  </a>
+  <div class="ig-highlights">
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="ig-highlight"><div class="ig-highlight-ring"><div class="ig-highlight-inner">🤖</div></div><span class="ig-highlight-label">AI Tools</span></a>
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="ig-highlight"><div class="ig-highlight-ring"><div class="ig-highlight-inner">🔐</div></div><span class="ig-highlight-label">CyberSec</span></a>
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="ig-highlight"><div class="ig-highlight-ring"><div class="ig-highlight-inner">💻</div></div><span class="ig-highlight-label">Hacking</span></a>
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="ig-highlight"><div class="ig-highlight-ring"><div class="ig-highlight-inner">📡</div></div><span class="ig-highlight-label">Network</span></a>
+    <a href="https://www.instagram.com/codebites26" target="_blank" class="ig-highlight"><div class="ig-highlight-ring"><div class="ig-highlight-inner">🎯</div></div><span class="ig-highlight-label">Beginner</span></a>
+  </div>
+</div>
+
+<div class="grid-section">
+  <div class="section-head"><h2>▶ Latest Content</h2><div class="line"></div></div>
+  <div class="posts-grid">
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">🤖</span><div class="post-overlay"><div class="post-label">TOP AI<br/>SECURITY TOOLS</div><div class="post-tag">Watch Now</div></div></div>
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">🔍</span><div class="post-overlay"><div class="post-label">HOW HACKERS<br/>THINK</div><div class="post-tag">Watch Now</div></div></div>
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">🛡️</span><div class="post-overlay"><div class="post-label">PROTECT YOUR<br/>DATA</div><div class="post-tag">Watch Now</div></div></div>
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">🌐</span><div class="post-overlay"><div class="post-label">NETWORK<br/>SECURITY</div><div class="post-tag">Watch Now</div></div></div>
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">⚡</span><div class="post-overlay"><div class="post-label">AI vs<br/>HACKERS</div><div class="post-tag">Watch Now</div></div></div>
+    <div class="post-card"><div class="post-bg"></div><span class="post-icon-fixed">🎯</span><div class="post-overlay"><div class="post-label">BEGINNER<br/>GUIDE 2026</div><div class="post-tag">Watch Now</div></div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><span class="num">100%</span><span class="lbl">Free Content</span></div>
+    <div class="stat-box"><span class="num">AI</span><span class="lbl">Powered Topics</span></div>
+    <div class="stat-box"><span class="num">2026</span><span class="lbl">Stay Current</span></div>
+    <div class="stat-box"><span class="num">∞</span><span class="lbl">Things to Learn</span></div>
+  </div>
+</div>
+
+<div class="caption-section">
+  <div class="section-head" style="margin-bottom:20px;"><h2>📸 Copy This Caption</h2><div class="line"></div></div>
+  <div class="caption-box">
+    <div class="caption-label">Instagram Post Caption</div>
+    <div class="caption-text" id="captionText"><span class="highlight">🔐 AI + Cyber Security = The Future.</span>
+
+And I'm breaking it all down for YOU — in the simplest way possible.
+
+New video is LIVE on my YouTube channel <span class="highlight">@codebites26</span> 🚀
+
+✅ Top AI tools used in Cyber Security
+✅ How they protect systems from hackers
+✅ Perfect for beginners &amp; students
+✅ 100% Free to watch
+
+👉 Follow me on Instagram: <span class="highlight">@codebites26</span>
+🔗 YouTube link in bio — Go watch it NOW!
+
+Drop a 🔐 in the comments if you're into Cyber Security!</div>
+    <div class="hashtag-line" id="hashtagText">#CyberSecurity #AITools #EthicalHacking #CyberSecurityForBeginners #TechEducation #AIForSecurity #LearnCyberSecurity #HackingTools #InfoSec #TechIndia #CodeBites26 #CyberAwareness #DigitalSecurity #YouTubeChannel #NewVideo #InstagramTech</div>
+    <button class="copy-btn" onclick="copyCaption()" id="copyBtn">📋 &nbsp; Copy Caption + Hashtags</button>
+  </div>
+</div>
+
+<div class="bottom-cta">
+  <div class="bottom-cta-inner">
+    <h2>JOIN THE<br/><span>COMMUNITY</span></h2>
+    <p>Learn Cyber Security with AI · Free Forever</p>
+    <div class="social-boxes">
+      <a href="https://www.instagram.com/codebites26" target="_blank" class="social-box ig-box">
+        <span class="social-icon">📸</span>
+        <div class="social-info"><div class="s-channel">instagram.com/codebites26</div><div class="s-hint">Follow · Daily Tech Drops</div></div>
+      </a>
+      <a href="https://www.youtube.com/@codebites26?sub_confirmation=1" target="_blank" class="social-box yt-box">
+        <span class="social-icon">▶️</span>
+        <div class="social-info"><div class="s-channel">youtube.com/@codebites26</div><div class="s-hint">Subscribe · Free Videos</div></div>
+      </a>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://www.instagram.com/codebites26" target="_blank" class="btn-ig">📸 &nbsp;Follow on Instagram</a>
+      <a href="https://www.youtube.com/@codebites26?sub_confirmation=1" target="_blank" class="btn-primary"><span>🔔 &nbsp;Subscribe on YouTube</span></a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 CodeBites26 · YouTube · Instagram · All Rights Reserved</p>
+</footer>
+
+<script>
+function copyCaption() {
+  const caption = document.getElementById('captionText').innerText;
+  const hashtags = document.getElementById('hashtagText').innerText;
+  navigator.clipboard.writeText(caption + '\n\n' + hashtags).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅  Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋  Copy Caption + Hashtags'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.caption-box, .stat-box, .post-card, .ig-profile-card, .ig-highlight').forEach(el => {
+  el.style.opacity='0'; el.style.transform='translateY(20px)';
+  el.style.transition='opacity 0.55s ease, transform 0.55s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
