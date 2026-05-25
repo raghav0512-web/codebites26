@@ -1,0 +1,9 @@
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Vercel local config
+.vercel/
+
+# Node dependencies if any local tools are added later
+node_modules/
